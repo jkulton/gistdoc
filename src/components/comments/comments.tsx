@@ -29,7 +29,12 @@ export default function GistComments({
           ))}
         </>
       ) : null}
-      <a href={gistUrl} className="comments-cta">
+      <a
+        href={gistUrl}
+        target="_blank"
+        rel="noreferrer"
+        className="comments-cta"
+      >
         Comment on GitHub
       </a>
     </section>

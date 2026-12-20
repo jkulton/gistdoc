@@ -47,6 +47,8 @@ describe("GistDocument", () => {
     expect(html).toContain("<strong>post</strong>");
     expect(html).toContain("https://gist.github.com/abc123#gistcomment-42");
     expect(html).toContain("Comment on GitHub");
+    // Commenting happens on GitHub, in a new tab so the post stays open.
+    expect(html).toMatch(/<a href="https:\/\/gist.github.com\/abc123" target="_blank" rel="noreferrer"/);
   });
 
   it("can hide the byline and comments (as the home page does)", () => {

@@ -45,7 +45,7 @@ Gistdoc uses your browser to retrieve gist content from the GitHub API. GitHub's
 
 ## Development
 
-Gistdoc is a React app build with [Next.js](https://nextjs.org/).
+Gistdoc is a React app built with [Vite](https://vite.dev/). `npm run build` outputs a static site to `dist/`.
 
 You can run Gistdoc locally:
 
@@ -53,4 +53,6 @@ You can run Gistdoc locally:
 npm i && npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the app.
+Open [http://localhost:5173](http://localhost:5173) with your browser to see the app.
+
+Run the tests with `npm test` (or `npm run test:watch` while developing). They use [Vitest](https://vitest.dev/) and live next to the code they cover as `*.test.ts(x)` files.

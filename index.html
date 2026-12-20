@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Gistdoc</title>
+    <link rel="icon" href="/favicon.ico" />
+    <link rel="preconnect" href="https://api.github.com" />
+    <link rel="preconnect" href="https://user-images.githubusercontent.com/" />
+
+    <meta name="title" content="Gistdoc" />
+    <meta
+      name="description"
+      content="Quickly view GitHub markdown gists as simple blog-style pages"
+    />
+    <meta name="theme-color" content="#0d1117" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://gistdoc.com/" />
+    <meta property="og:title" content="Gistdoc" />
+    <meta
+      property="og:description"
+      content="Quickly view GitHub markdown gists as simple blog-style pages"
+    />
+    <meta property="og:image" content="https://gistdoc.com/banner-min.png" />
+
+    <meta property="twitter:card" content="summary_large_image" />
+    <meta property="twitter:url" content="https://gistdoc.com/" />
+    <meta property="twitter:title" content="Gistdoc" />
+    <meta
+      property="twitter:description"
+      content="Quickly view GitHub markdown gists as simple blog-style pages"
+    />
+    <meta property="twitter:image" content="https://gistdoc.com/banner-min.png" />
+
+    <!-- Runs before first paint to apply the stored/preferred color scheme
+         and avoid a flash. ThemeToggle talks to it via "colorSchemeChange". -->
+    <script>
+      (function () {
+        const COLOR_SCHEME_STORAGE_KEY = "colorScheme";
+      
+        const prefersDarkColorSchemeMediaQuery = window.matchMedia(
+          "(prefers-color-scheme: dark)"
+        );
+      
+        function tryStorageMethod(action, ...args) {
+          try {
+            return localStorage[action](...args);
+          } catch (ex) {}
+        }
+      
+        const COLOR_SCHEMES = ["light", "dark"];
+        const resolveColorScheme = (prefersDark) =>
+          COLOR_SCHEMES[Number(prefersDark)];
+        let prefersColorSchemeGlobal = resolveColorScheme(
+          prefersDarkColorSchemeMediaQuery.matches
+        );
+      
+        window.addEventListener(
+          "colorSchemeChange",
+          ({ detail: { persist, colorScheme } }) => {
+            setPreferredColorScheme(colorScheme);
+      
+            if (persist) {
+              persistColorScheme(colorScheme);
+            }
+          },
+          { passive: true }
+        );
+      
+        initializeColorScheme();
+      
+        // If user changes the OS settings, update the current scheme
+        // only if they don't have a preference stored.
+        prefersDarkColorSchemeMediaQuery.addEventListener(
+          "change",
+          function (result) {
+            // Update preferred color scheme
+            prefersColorSchemeGlobal = resolveColorScheme(result.matches);
+            setPreferredColorScheme(prefersColorSchemeGlobal);
+            // Cleanup key since the user changed preference at the OS level.
+            tryStorageMethod("removeItem", COLOR_SCHEME_STORAGE_KEY);
+          }
+        );
+      
+        function setPreferredColorScheme(colorScheme) {
+          if (COLOR_SCHEMES.includes(colorScheme) === false) {
+            return;
+          }
+          const oppositeScheme = COLOR_SCHEMES.find((x) => x !== colorScheme);
+          // only swap out classname if the opposite exist.
+          const classes = document.documentElement.classList;
+          const replaced = classes.replace(oppositeScheme, colorScheme);
+      
+          // If no color scheme has been set yet, then we need to add one
+          if (!replaced) {
+            classes.add(colorScheme);
+          }
+        }
+      
+        function persistColorScheme(colorScheme) {
+          if (prefersColorSchemeGlobal === colorScheme) {
+            tryStorageMethod("removeItem", COLOR_SCHEME_STORAGE_KEY);
+          } else {
+            tryStorageMethod("setItem", COLOR_SCHEME_STORAGE_KEY, colorScheme);
+          }
+        }
+      
+        function initializeColorScheme() {
+          let colorScheme = tryStorageMethod("getItem", COLOR_SCHEME_STORAGE_KEY);
+          if (colorScheme === null) {
+            colorScheme = prefersColorSchemeGlobal;
+            // If stored value is the same as global value, just remove it.
+            // This assumes the user changed their preference in their OS at
+            // some point.
+          } else if (colorScheme === prefersColorSchemeGlobal) {
+            tryStorageMethod("removeItem", COLOR_SCHEME_STORAGE_KEY);
+          }
+      
+          setPreferredColorScheme(colorScheme);
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
